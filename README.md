@@ -129,6 +129,28 @@ The script is provided with two positional arguments:
 - `$1` is a full path to a **staging** directory where you may temporarily store files during download and unzip.
 - `$2` is a full path to the **output** directory where exactly one artifact must be located when the script finishes. Tophat will look in this directory to install the application.
 
+### Azure DevOps
+
+Tophat can install artifacts from a specific Azure Pipelines run in Azure DevOps Services. In **Tophat → Settings → Extensions → Azure DevOps**, save your organization name and an [organization-scoped personal access token](https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate) with **Build (Read)** access. Your account must also have access to the project and run. Tophat stores one organization and token in Keychain; donʼt include credentials in your install links.
+
+Stage exactly one installable output in a directory: a signed `.ipa` for iOS devices, an `.apk` for Android, or a ZIP containing a simulator `.app` bundle at its root. Publish the directory as a named Pipeline Artifact:
+
+```yaml
+- task: PublishPipelineArtifact@1
+  inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)/tophat'
+    artifact: 'mobile-android'
+    publishLocation: 'pipeline'
+```
+
+Link to the run using `$(System.DefinitionId)` for `pipeline_id` and `$(Build.BuildId)` for `run_id`. URL-encode the parameter values:
+
+```text
+tophat://install/azure-devops?organization=contoso&project=Mobile%20Apps&pipeline_id=42&run_id=1042&artifact_name=mobile-android&platform=android
+```
+
+Use the same five provider parameters in Quick Launch, or use a [JSON recipe](./docs/specs/azure-devops-extension.md#user-facing-contract) with `tophatctl install`. The link pins the run, not a branch. If a fresh download says the artifact wasnʼt found, check the project, pipeline and run IDs, artifact name, and whether Azure retained the run. Azure DevOps Server, legacy Build Artifacts (`PublishBuildArtifacts@1`), and package feeds arenʼt supported.
+
 ### Command Line Helper
 
 Tophat can be integrated with various tools and projects using `tophatctl`, Tophatʼs companion command line app. You can use `tophatctl` to perform the following tasks:
