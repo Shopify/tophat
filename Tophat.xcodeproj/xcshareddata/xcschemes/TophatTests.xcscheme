@@ -33,6 +33,16 @@
                ReferencedContainer = "container:Tophat.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A2E000000000000000000012"
+               BuildableName = "TophatAzureDevOpsTests.xctest"
+               BlueprintName = "TophatAzureDevOpsTests"
+               ReferencedContainer = "container:Tophat.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
