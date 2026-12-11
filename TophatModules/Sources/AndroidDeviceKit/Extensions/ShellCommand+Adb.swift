@@ -73,7 +73,7 @@ extension AdbCommand: ShellCommand {
 				return ["-s", .safe(serial), "shell", "pm", "path", .safe(packageName)]
 
 			case .shell(let serial, let command):
-				return ["-s", .safe(serial), "shell", .unsafe(command)]
+				return ["-s", .safe(serial), "shell", .safe(command)]
 		}
 	}
 }
