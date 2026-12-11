@@ -1,5 +1,5 @@
 {
-  "originHash" : "0c39283c3a4aefea0266999417edad04f0ea3fba64372537bb149de5c1c0d57d",
+  "originHash" : "7bb071bce8f4bee5d00326363263353d57fc76ad59984b18cbc6a78a6e6c2c45",
   "pins" : [
     {
       "identity" : "simplekeychain",
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/weichsel/ZIPFoundation",
       "state" : {
-        "revision" : "02b6abe5f6eef7e3cbd5f247c5cc24e246efcfe0",
-        "version" : "0.9.19"
+        "revision" : "e7048f0569f0ba37df26f8357f560b9d25e9a284",
+        "version" : "0.9.21"
       }
     }
   ],
