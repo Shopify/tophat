@@ -3,6 +3,16 @@
     <channel>
         <title>Tophat</title>
         <item>
+            <title>2.6.2</title>
+            <pubDate>Fri, 11 Dec 2026 23:01:44 +0000</pubDate>
+            <link>https://github.com/Shopify/tophat</link>
+            <sparkle:version>68</sparkle:version>
+            <sparkle:shortVersionString>2.6.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p>Thanks for using Tophat! This update provides important security fixes and is recommended for all users.</p>]]></description>
+            <enclosure url="https://github.com/Shopify/tophat/releases/download/v2.6.2/Tophat-2.6.2.zip" length="8004620" type="application/octet-stream" sparkle:edSignature="36A0+Yg6waBKCe1eV+qOqmFAsynga7JV3rYrZjHByxrCxyVjVX84wDZZRZRVWpSKPfaWzaiApH3OMTBtWyEzCA=="/>
+        </item>
+        <item>
             <title>2.6.1</title>
             <pubDate>Tue, 17 Nov 2026 19:24:11 +0000</pubDate>
             <link>https://github.com/Shopify/tophat</link>
@@ -21,16 +31,6 @@
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<p>Thanks for using Tophat! This update adds support for the new Device Hub app in Xcode 27, which replaces the Simulator app.</p>]]></description>
             <enclosure url="https://github.com/Shopify/tophat/releases/download/v2.6.0/Tophat-2.6.0.zip" length="8025017" type="application/octet-stream" sparkle:edSignature="4Vvd2QPp91S+SAEEOb5z8sNeIvLSyyHs8n+8vG98SGBVNO3v8vegkRarnP1EAXtF0I2dF8o72j7bPxSo1bJ+AQ=="/>
-        </item>
-        <item>
-            <title>2.5.2</title>
-            <pubDate>Fri, 31 Jul 2026 01:00:54 +0000</pubDate>
-            <link>https://github.com/Shopify/tophat</link>
-            <sparkle:version>61</sparkle:version>
-            <sparkle:shortVersionString>2.5.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<p>Thanks for using Tophat! This update fixes an issue where duplicate simulators were displayed in the Tophat menu when using Xcode 27.</p>]]></description>
-            <enclosure url="https://github.com/Shopify/tophat/releases/download/v2.5.2/Tophat-2.5.2.zip" length="8021918" type="application/octet-stream" sparkle:edSignature="oe3nhLbzf28l3oq8LpjMWC/H863w2KGPKSDy/Xix90y1hfBtQtDhfaxQhkT7V/ZQkqVDITFos9CmKNZh+JeOCA=="/>
         </item>
         <item>
             <title>2.1.2</title>
