@@ -24,7 +24,7 @@ public struct Aapt {
 	nonisolated(unsafe) private static let packageNameRegex = Regex {
 		"package: name='"
 		Capture {
-			OneOrMore(.anyNonNewline.subtracting(.whitespace), .reluctant)
+			OneOrMore(CharacterClass("a"..."z", "A"..."Z", "0"..."9", .anyOf("._")))
 		}
 		"'"
 	}
