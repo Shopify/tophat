@@ -1,0 +1,174 @@
+[
+  {
+    "version": 1,
+    "slug": "tophat-ingress-ipc",
+    "description": "Local HTTP server, tophat:// URL parsing, DistributedNotificationCenter remote control IPC, ExtensionKit/XPC communication, and tophatctl CLI entry points.",
+    "noiseTier": "normal",
+    "filePatterns": [
+      "Tophat/TophatApp.swift",
+      "Tophat/Extensions/URL+ArtifactSource.swift",
+      "Tophat/Utilities/URLReader.swift",
+      "Tophat/Utilities/RemoteControlReceiver.swift",
+      "Tophat/Utilities/Extensions/**/*.swift",
+      "Tophat/Views/LaunchFromURLPanel.swift",
+      "Tophat/Views/LaunchFromLocationMenuItem.swift",
+      "TophatCtl/**/*.swift",
+      "TophatKit/Sources/**/*.swift",
+      "TophatModules/Sources/TophatServer/**/*.swift",
+      "TophatModules/Sources/TophatControlServices/**/*.swift"
+    ],
+    "patterns": [
+      {
+        "source": "\\b(?:HttpServer|DistributedNotificationCenter|URLComponents|AppExtensionIdentity|NSXPCConnection|ExtensionXPCSession|ExtensionXPCMessage)\\b",
+        "label": "HTTP, IPC, or XPC ingress primitive"
+      },
+      {
+        "source": "\\b(?:TophatRemoteControlService|TophatRemoteControlRequest|RetrieveArtifactMessage|CleanUpArtifactMessage|InstallRecipe|UserSpecifiedQuickLaunchEntryConfiguration|UserSpecifiedRecipeConfiguration)\\b",
+        "label": "remote control, recipe, or extension message"
+      },
+      {
+        "source": "\\b(?:AsyncParsableCommand|ParsableCommand|open\\s+urls:|didOpenURL|artifactSource|ExpressibleByArgument|setParameters|launchApp\\?)\\b",
+        "label": "URL, CLI, or provider parameter entry point"
+      }
+    ],
+    "examples": [
+      "private let server = HttpServer()",
+      "private let notificationCenter = DistributedNotificationCenter.default()",
+      "let message = RetrieveArtifactMessage(providerID: metadata.id, parameters: metadata.parameters)"
+    ],
+    "closesSurfaceIds": [
+      "tophat-http-ingress",
+      "tophat-url-scheme",
+      "tophat-distributed-ipc",
+      "tophat-xpc-extensions",
+      "tophat-cli"
+    ]
+  },
+  {
+    "version": 1,
+    "slug": "tophat-shell-execution",
+    "description": "Subprocess and shell execution via ShellKit (/bin/bash -c), NSUserUnixTask, NSAppleScript, device tool wrappers (adb, aapt, apkanalyzer, avdmanager, emulator, scrcpy, simctl, devicectl, xcodebuild), and on-device IconExtractor.java.",
+    "noiseTier": "normal",
+    "filePatterns": [
+      "Tophat/Utilities/TophatCtlSymbolicLinkManager.swift",
+      "Tophat/Utilities/Onboarding/XcodeBuildCommand.swift",
+      "Tophat/Utilities/UtilityPathPreferences.swift",
+      "TophatExtensions/TophatCoreExtension/**/*.swift",
+      "TophatModules/Sources/ShellKit/**/*.swift",
+      "TophatModules/Sources/AndroidDeviceKit/**/*.swift",
+      "TophatModules/Sources/AndroidDeviceKit/**/*.java",
+      "TophatModules/Sources/AppleDeviceKit/**/*.swift"
+    ],
+    "patterns": [
+      {
+        "source": "\\b(?:launchBash|ShellCommand|ShellArgument|shellEscaped|isSafeShellArgument|NSUserUnixTask|NSAppleScript)\\b",
+        "label": "shell, script, or AppleScript execution"
+      },
+      {
+        "source": "\\brun(?:Async)?\\(command:|\\.unsafe\\(|do shell script|with administrator privileges|app_process",
+        "label": "shell command invocation, raw argument, elevated AppleScript, or adb app_process"
+      },
+      {
+        "source": "\\b(?:addAssetPath|FileOutputStream|AndroidPathResolver)\\b",
+        "label": "on-device icon extraction or custom tool path resolution"
+      }
+    ],
+    "examples": [
+      "return try process.launchBash(command: command.string)",
+      "let task = try NSUserUnixTask(url: applicationScriptsURL.appending(component: script))",
+      "let source = \"do shell script \\\"\\(string)\\\" with administrator privileges\""
+    ],
+    "closesSurfaceIds": [
+      "tophat-shell-injection",
+      "tophat-applescript-elevation",
+      "tophat-user-unix-task",
+      "tophat-adb-shell"
+    ]
+  },
+  {
+    "version": 1,
+    "slug": "tophat-artifacts-files",
+    "description": "Artifact downloading, caching, installation pipeline, host trust prompting, archive unpacking (ZIP/IPA/APK), cache containment, provisioning and code-signature checks, login-item persistence, and Quick Launch icon persistence.",
+    "noiseTier": "normal",
+    "filePatterns": [
+      "Tophat/Models/**/*.swift",
+      "Tophat/Utilities/Artifact*.swift",
+      "Tophat/Utilities/CachingApplicationDownloader.swift",
+      "Tophat/Utilities/TrustedHostAlert.swift",
+      "Tophat/Utilities/InstallCoordinator.swift",
+      "Tophat/Utilities/InstallSession.swift",
+      "Tophat/Utilities/Tasks/InstallApplicationTask.swift",
+      "Tophat/Utilities/QuickLaunchEntryIconUpdater.swift",
+      "Tophat/Utilities/LaunchAtLoginController.swift",
+      "Tophat/Utilities/CodableAppStorage.swift",
+      "Tophat/Views/EmptyCachesMenuItem.swift",
+      "TophatModules/Sources/TophatFoundation/**/*.swift",
+      "TophatExtensions/**/*.swift"
+    ],
+    "patterns": [
+      {
+        "source": "\\b(?:Archive|unzipItem|SecStaticCode|SecCodeCopySigningInformation|SecRequirement|ProvisioningProfile|SMAppService)\\b",
+        "label": "archive extraction, Apple code-signing check, or login-item service"
+      },
+      {
+        "source": "\\b(?:TrustedHostAlert|TrustedHosts|isValidQuickLaunchEntryID|isDescendant|suggestedFilename|createAndPersist|CodableAppStorage)\\b",
+        "label": "host trust, identifier validation, download filename, or persisted storage"
+      },
+      {
+        "source": "FileManager\\.default\\.(?:moveItem|copyItem|removeItem|replaceItem|createDirectory)|CachingApplicationDownloader|InstallApplicationTask",
+        "label": "filesystem mutation or artifact install pipeline"
+      }
+    ],
+    "examples": [
+      "try FileManager.default.unzipItem(at: url, to: destinationURL)",
+      "guard await TrustedHostAlert().requestTrust(for: host) == .allow else {",
+      "let destinationURL = destinationDirectoryURL.appending(component: response.suggestedFilename ?? url.lastPathComponent)"
+    ],
+    "closesSurfaceIds": [
+      "tophat-archive-extraction",
+      "tophat-path-traversal",
+      "tophat-host-trust",
+      "tophat-codesign-validation"
+    ]
+  },
+  {
+    "version": 1,
+    "slug": "tophat-provider-auth-network",
+    "description": "Authenticated HTTP clients for Bitrise and GitHub Actions, Keychain token storage, Sparkle update configuration, and app/extension entitlements and Info.plists.",
+    "noiseTier": "normal",
+    "filePatterns": [
+      "TophatExtensions/**/*.swift",
+      "Tophat/Utilities/UpdateController.swift",
+      "Tophat/Info.plist",
+      "Tophat/Tophat.entitlements",
+      "TophatCtl/TophatCtl.entitlements",
+      "TophatExtensions/**/*.entitlements",
+      "TophatExtensions/**/Info.plist"
+    ],
+    "patterns": [
+      {
+        "source": "\\b(?:URLSession|URLRequest|SimpleKeychain|SecureStorage|SPUUpdater)\\b",
+        "label": "network client, keychain storage, or Sparkle updater"
+      },
+      {
+        "source": "\"Authorization\"|personalAccessToken|appending\\(path:",
+        "label": "auth header, PAT usage, or URL path construction"
+      },
+      {
+        "source": "com\\.apple\\.security\\.|SUFeedURL|SUPublicEDKey|CFBundleURLSchemes",
+        "label": "macOS entitlement, Sparkle feed, or URL scheme config"
+      }
+    ],
+    "examples": [
+      "request.setValue(token, forHTTPHeaderField: \"Authorization\")",
+      "private let keychain = SimpleKeychain()",
+      "<key>com.apple.security.automation.apple-events</key>"
+    ],
+    "closesSurfaceIds": [
+      "tophat-provider-tokens",
+      "tophat-ssrf-url-injection",
+      "tophat-sparkle-updates",
+      "tophat-entitlements"
+    ]
+  }
+]
