@@ -43,25 +43,25 @@ extension AdbCommand: ShellCommand {
 				return ["-s", .safe(serial), "install", "-r", "-d", .safe(apkUrl.path(percentEncoded: false))]
 
 			case .launch(let serial, let componentName, let arguments):
-				let extras: [ShellArgument] = if !arguments.isEmpty {
-					["--esa", "TOPHAT_ARGUMENTS", .safe(arguments.joined(separator: ","))]
+				let extras: [String] = if !arguments.isEmpty {
+					["--esa", "TOPHAT_ARGUMENTS", arguments.joined(separator: ",")]
 				} else {
 					[]
 				}
 
-				return ["-s", .safe(serial), "shell", "am", "start", "-n", .safe(componentName)] + extras
+				return deviceShell(serial: serial, ["am", "start", "-n", componentName] + extras)
 
 			case .avdName(let serial):
 				return ["-s", .safe(serial), "emu", "avd", "name"]
 
 			case .getProp(let serial, let property):
-				return ["-s", .safe(serial), "shell", "getprop", .safe(property)]
+				return deviceShell(serial: serial, ["getprop", property])
 
 			case .waitForDevice(let serial):
 				return ["-s", .safe(serial), "wait-for-device"]
 
 			case .resolveActivity(let serial, let packageName):
-				return ["-s", .safe(serial), "shell", "pm", "resolve-activity", "--brief", .safe(packageName)]
+				return deviceShell(serial: serial, ["pm", "resolve-activity", "--brief", packageName])
 
 			case .push(let serial, let localPath, let remotePath):
 				return ["-s", .safe(serial), "push", .safe(localPath.path(percentEncoded: false)), .safe(remotePath)]
@@ -70,10 +70,20 @@ extension AdbCommand: ShellCommand {
 				return ["-s", .safe(serial), "pull", .safe(remotePath), .safe(localPath.path(percentEncoded: false))]
 
 			case .packagePath(let serial, let packageName):
-				return ["-s", .safe(serial), "shell", "pm", "path", .safe(packageName)]
+				return deviceShell(serial: serial, ["pm", "path", packageName])
 
 			case .shell(let serial, let command):
 				return ["-s", .safe(serial), "shell", .safe(command)]
 		}
+	}
+}
+
+private extension AdbCommand {
+	/// Arguments that run a command in the shell of the device.
+	///
+	/// `adb` joins the arguments that follow `shell` with spaces and the shell of the device parses the result.
+	/// Each word is escaped for that shell, and the command is passed to `adb` as a single argument.
+	func deviceShell(serial: String, _ words: [String]) -> [ShellArgument] {
+		["-s", .safe(serial), "shell", .safe(words.map { $0.shellEscaped() }.joined(separator: " "))]
 	}
 }

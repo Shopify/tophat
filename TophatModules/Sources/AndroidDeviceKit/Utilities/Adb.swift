@@ -13,6 +13,7 @@ import ShellKit
 enum AdbError: Error {
 	case unexpectedOutput
 	case invalidLaunchArguments
+	case invalidComponentName
 }
 
 actor AdbBootTimedOutError: Error {
@@ -104,6 +105,10 @@ struct Adb {
 	}
 
 	static func launch(serial: String, componentName: String, arguments: [String]) throws {
+		guard componentName.isComponentName else {
+			throw AdbError.invalidComponentName
+		}
+
 		guard arguments.allSatisfy(\.isSafeShellArgument) else {
 			throw AdbError.invalidLaunchArguments
 		}
@@ -162,6 +167,17 @@ struct Adb {
 		}
 
 		return firstLineString.isEmpty ? nil : firstLineString
+	}
+}
+
+extension String {
+	/// Whether the string is the name of an Android component, such as `com.example/.MainActivity`.
+	var isComponentName: Bool {
+		let parts = split(separator: "/", omittingEmptySubsequences: false)
+
+		return parts.count == 2 && parts.allSatisfy { part in
+			!part.isEmpty && part.allSatisfy { $0.isLetter || $0.isNumber || "._$".contains($0) }
+		}
 	}
 }
 
