@@ -30,10 +30,15 @@ struct LaunchAppAction {
 
 	func callAsFunction(recipes: [InstallRecipe], context: OperationContext? = nil) async {
 		do {
-			try await installCoordinator.install(recipes: recipes, context: context)
+			try await install(recipes: recipes, context: context)
 		} catch {
 			ErrorNotifier().notify(error: error)
 		}
+	}
+
+	/// Downloads, installs, and launches applications, throwing instead of notifying when it fails.
+	func install(recipes: [InstallRecipe], context: OperationContext? = nil) async throws {
+		try await installCoordinator.install(recipes: recipes, context: context)
 	}
 }
 

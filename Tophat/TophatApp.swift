@@ -93,6 +93,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let installCoordinator: InstallCoordinator
 
 	private let launchApp: LaunchAppAction
+	private let artifactoryBuildsModel: ArtifactoryBuildsModel
 	private let prepareDevice: PrepareDeviceAction
 	private let mirrorDeviceDisplay: MirrorDeviceDisplayAction
 	private let showOnboardingWindow: ShowOnboardingWindowAction
@@ -134,7 +135,33 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 
 		self.updateController = UpdateController(updater: sparkleUpdaterController.updater)
 
-		self.launchApp = LaunchAppAction(installCoordinator: installCoordinator)
+		let launchApp = LaunchAppAction(installCoordinator: installCoordinator)
+		self.launchApp = launchApp
+
+		var artifactoryAPI: ArtifactoryAPI = ArtifactoryClient()
+		var artifactoryTokenStore: TokenStoring = KeychainTokenStore()
+
+		var artifactoryInstall: ArtifactoryBuildsModel.Installer = { recipe, context in
+			try await launchApp.install(recipes: [recipe], context: context)
+		}
+
+		#if DEBUG
+		if let stub = ArtifactoryStub.dependencies() {
+			artifactoryAPI = stub.api
+			artifactoryTokenStore = stub.tokenStore
+			artifactoryInstall = stub.install
+		}
+		#endif
+
+		self.artifactoryBuildsModel = ArtifactoryBuildsModel(
+			api: artifactoryAPI,
+			tokenStore: artifactoryTokenStore,
+			install: artifactoryInstall,
+			reportError: { error in
+				ErrorNotifier().notify(error: error)
+			}
+		)
+
 		self.prepareDevice = PrepareDeviceAction(taskStatusReporter: taskStatusReporter)
 		self.mirrorDeviceDisplay = MirrorDeviceDisplayAction(taskStatusReporter: taskStatusReporter)
 		self.showOnboardingWindow = ShowOnboardingWindowAction(
@@ -177,7 +204,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 			await self.deviceManager.loadDevices()
 		}
 
-		menuBarExtra = FluidMenuBarExtra(title: "Tophat", image: "tophat.fill") {
+		menuBarExtra = FluidMenuBarExtra(title: "Tophat", image: "TaskrabbitMenuBar") {
 			MainMenu()
 				.modifier(ShowingAlternateItemsViewModifier())
 				.modifier(ShowingAdvancedOptions())
@@ -185,6 +212,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 				.environmentObject(self.taskStatusReporter)
 				.environment(self.deviceManager)
 				.environment(self.updateController)
+				.environment(self.artifactoryBuildsModel)
 				.environment(\.launchApp, self.launchApp)
 				.environment(\.prepareDevice, self.prepareDevice)
 				.environment(\.mirrorDeviceDisplay, self.mirrorDeviceDisplay)

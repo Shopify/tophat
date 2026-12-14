@@ -16,7 +16,8 @@ struct QuickLaunchPanel: View {
 	@Query(sort: \QuickLaunchEntry.order)
 	var entries: [QuickLaunchEntry]
 
-	private let columns = Array(repeating: GridItem(.fixed(44), spacing: 14), count: 5)
+	// Fills the width of the menu: 5 columns at the original width, 6 at the current one.
+	private let columns = [GridItem(.adaptive(minimum: 44, maximum: 44), spacing: 14)]
 
 	var body: some View {
 		Panel {

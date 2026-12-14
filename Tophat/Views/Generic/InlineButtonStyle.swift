@@ -11,6 +11,8 @@ import SwiftUI
 struct InlineButtonStyle: PrimitiveButtonStyle {
 	@Environment(\.colorScheme) private var colorScheme
 
+	var font: Font = .caption2
+
 	func makeBody(configuration: Configuration) -> some View {
 		Button {
 			configuration.trigger()
@@ -19,7 +21,7 @@ struct InlineButtonStyle: PrimitiveButtonStyle {
 				configuration.label
 				Image(systemName: "arrow.forward.circle.fill")
 			}
-			.font(.caption2)
+			.font(font)
 			.foregroundColor(.secondary)
 			.padding(.leading, 8)
 			.padding(.trailing, 4)

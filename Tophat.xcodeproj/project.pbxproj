@@ -11,6 +11,7 @@
 		4D7657472EFA9A8E00319B8C /* TophatKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4D7657462EFA9A8E00319B8C /* TophatKit */; };
 		4D94A0C42F34B56200916167 /* SimpleKeychain in Frameworks */ = {isa = PBXBuildFile; productRef = 4D94A0C32F34B56200916167 /* SimpleKeychain */; };
 		4D94A0C62F34B56B00916167 /* SimpleKeychain in Frameworks */ = {isa = PBXBuildFile; productRef = 4D94A0C52F34B56B00916167 /* SimpleKeychain */; };
+		4D94A0CA2F35100000916167 /* SimpleKeychain in Frameworks */ = {isa = PBXBuildFile; productRef = 4D94A0C92F35100000916167 /* SimpleKeychain */; };
 		7F4532AD251A6C4700F2CFC8 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 7FA71E0924C95CAC001C9574 /* Logging */; };
 		7F4532AF251A6C4700F2CFC8 /* LoggingOSLog in Frameworks */ = {isa = PBXBuildFile; productRef = 7F8EC94425086F3B00D4D42B /* LoggingOSLog */; };
 		8005282F2CB718C200226174 /* TophatKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8005282E2CB718C200226174 /* TophatKit */; };
@@ -223,6 +224,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				80F74E252909E8EA0040F026 /* AppleDeviceKit in Frameworks */,
+				4D94A0CA2F35100000916167 /* SimpleKeychain in Frameworks */,
 				B6AA44CF296DF8EF0017321C /* ZIPFoundation in Frameworks */,
 				802635052CFE68720020D841 /* TophatControlServices in Frameworks */,
 				8006E7F02943D3090089805E /* VisualEffects in Frameworks */,
@@ -372,6 +374,7 @@
 				80DC0FD72C82225600E5C9EE /* Sparkle */,
 				8005282E2CB718C200226174 /* TophatKit */,
 				802635042CFE68720020D841 /* TophatControlServices */,
+				4D94A0C92F35100000916167 /* SimpleKeychain */,
 			);
 			productName = Tophat;
 			productReference = 7F35024F24A5060500EE76EA /* Tophat.app */;
@@ -1273,6 +1276,11 @@
 			productName = SimpleKeychain;
 		};
 		4D94A0C52F34B56B00916167 /* SimpleKeychain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D94A0BF2F34B4FB00916167 /* XCRemoteSwiftPackageReference "SimpleKeychain" */;
+			productName = SimpleKeychain;
+		};
+		4D94A0C92F35100000916167 /* SimpleKeychain */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4D94A0BF2F34B4FB00916167 /* XCRemoteSwiftPackageReference "SimpleKeychain" */;
 			productName = SimpleKeychain;

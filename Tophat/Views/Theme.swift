@@ -18,6 +18,7 @@ enum Theme {
 			}
 		}()
 
+		static let menuWidth: CGFloat = 400
 		static let menuMargin: CGFloat = shouldUseGlassEffects ? 7 : 5
 		static let menuItemSpacing: CGFloat = menuMargin - (shouldUseGlassEffects ? 2 : 0)
 		static let menuPaddingHorizontal: CGFloat = shouldUseGlassEffects ? 7 : 9

@@ -30,6 +30,11 @@ struct MainMenu: View {
 					.padding(.horizontal, Theme.Size.menuPaddingHorizontal)
 			}
 
+			ArtifactoryBuildsSection()
+
+			Divider()
+				.padding(.horizontal, Theme.Size.menuPaddingHorizontal)
+
 			DeviceList()
 
 			Divider()
@@ -91,7 +96,7 @@ struct MainMenu: View {
 			}
 		}
 		.padding(Theme.Size.menuMargin)
-		.frame(width: 336)
+		.frame(width: Theme.Size.menuWidth)
 		.aboutWindow(isPresented: $aboutWindowPresented) {
 			AboutView()
 				.showDockIconWhenOpen()

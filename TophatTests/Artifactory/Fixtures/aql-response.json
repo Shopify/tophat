@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "repo": "mobile_artifacts",
+      "path": "client/ios/claude-ios-simulator-preview-build",
+      "name": "tr-client.staging.7.107.0-902779.40ab786.zip",
+      "created": "2026-12-14T18:58:14.472Z",
+      "modified": "2026-12-14T18:58:14.472Z",
+      "properties": [
+        {
+          "key": "variant",
+          "value": "staging_release"
+        },
+        {
+          "key": "build_number",
+          "value": "902779"
+        },
+        {
+          "key": "built_at",
+          "value": "2026-12-14T18:58:12Z"
+        },
+        {
+          "key": "sha",
+          "value": "40ab786f778358bffdabfc8bb6ee908272cd8d74"
+        },
+        {
+          "key": "bundle_id",
+          "value": "com.taskrabbit.Hepburn-Staging"
+        },
+        {
+          "key": "pipeline_number",
+          "value": "2779"
+        },
+        {
+          "key": "version",
+          "value": "7.107.0"
+        },
+        {
+          "key": "platform",
+          "value": "ios"
+        },
+        {
+          "key": "branch",
+          "value": "claude/ios-simulator-preview-build"
+        }
+      ]
+    }
+  ],
+  "range": {
+    "start_pos": 0,
+    "end_pos": 1,
+    "total": 1,
+    "limit": 20
+  }
+}
