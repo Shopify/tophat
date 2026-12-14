@@ -34,6 +34,8 @@ extension AdbCommand: ShellCommand {
 		.url(PathResolver.adb)
 	}
 
+	// `adb shell` joins its arguments with spaces and the shell of the device parses the result,
+	// so the values in those commands are escaped for that shell as well.
 	var arguments: [ShellArgument] {
 		switch self {
 			case .devices:
@@ -44,24 +46,24 @@ extension AdbCommand: ShellCommand {
 
 			case .launch(let serial, let componentName, let arguments):
 				let extras: [ShellArgument] = if !arguments.isEmpty {
-					["--esa", "TOPHAT_ARGUMENTS", .safe(arguments.joined(separator: ","))]
+					["--esa", "TOPHAT_ARGUMENTS", .safe(arguments.joined(separator: ","), doubleEscaped: true)]
 				} else {
 					[]
 				}
 
-				return ["-s", .safe(serial), "shell", "am", "start", "-n", .safe(componentName)] + extras
+				return ["-s", .safe(serial), "shell", "am", "start", "-n", .safe(componentName, doubleEscaped: true)] + extras
 
 			case .avdName(let serial):
 				return ["-s", .safe(serial), "emu", "avd", "name"]
 
 			case .getProp(let serial, let property):
-				return ["-s", .safe(serial), "shell", "getprop", .safe(property)]
+				return ["-s", .safe(serial), "shell", "getprop", .safe(property, doubleEscaped: true)]
 
 			case .waitForDevice(let serial):
 				return ["-s", .safe(serial), "wait-for-device"]
 
 			case .resolveActivity(let serial, let packageName):
-				return ["-s", .safe(serial), "shell", "pm", "resolve-activity", "--brief", .safe(packageName)]
+				return ["-s", .safe(serial), "shell", "pm", "resolve-activity", "--brief", .safe(packageName, doubleEscaped: true)]
 
 			case .push(let serial, let localPath, let remotePath):
 				return ["-s", .safe(serial), "push", .safe(localPath.path(percentEncoded: false)), .safe(remotePath)]
@@ -70,7 +72,7 @@ extension AdbCommand: ShellCommand {
 				return ["-s", .safe(serial), "pull", .safe(remotePath), .safe(localPath.path(percentEncoded: false))]
 
 			case .packagePath(let serial, let packageName):
-				return ["-s", .safe(serial), "shell", "pm", "path", .safe(packageName)]
+				return ["-s", .safe(serial), "shell", "pm", "path", .safe(packageName, doubleEscaped: true)]
 
 			case .shell(let serial, let command):
 				return ["-s", .safe(serial), "shell", .safe(command)]
