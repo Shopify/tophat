@@ -3,6 +3,16 @@
     <channel>
         <title>Tophat</title>
         <item>
+            <title>2.6.3</title>
+            <pubDate>Tue, 15 Dec 2026 19:23:57 +0000</pubDate>
+            <link>https://github.com/Shopify/tophat</link>
+            <sparkle:version>70</sparkle:version>
+            <sparkle:shortVersionString>2.6.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p>Thanks for using Tophat! This update provides important security fixes and is recommended for all users.</p>]]></description>
+            <enclosure url="https://github.com/Shopify/tophat/releases/download/v2.6.3/Tophat-2.6.3.zip" length="8005135" type="application/octet-stream" sparkle:edSignature="6U2P8KqLb6x7oZsScmCbU1SszL0wb3uODV7uWdwBlE8XeeioPsKWqGULWc7gtol7A3Ae02/C/DuGxTbOTE2gAA=="/>
+        </item>
+        <item>
             <title>2.6.2</title>
             <pubDate>Fri, 11 Dec 2026 23:01:44 +0000</pubDate>
             <link>https://github.com/Shopify/tophat</link>
@@ -21,16 +31,6 @@
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<p>Thanks for using Tophat! This release uses an updated code signing certificate as a precautionary security measure, so please download and install it manually to keep receiving updates.</p>]]></description>
             <enclosure url="https://github.com/Shopify/tophat/releases/download/v2.6.1/Tophat-2.6.1.zip" length="7980481" type="application/octet-stream" sparkle:edSignature="/9zWCkULFg50xVZ4aWsE78kq6NMmm3Db+eeMH5vGObXOsyCDZI9B5R3unl4LvY4TY0iPmM72p59dOHQD/aNZBg=="/>
-        </item>
-        <item>
-            <title>2.6.0</title>
-            <pubDate>Mon, 31 Aug 2026 20:51:05 +0000</pubDate>
-            <link>https://github.com/Shopify/tophat</link>
-            <sparkle:version>63</sparkle:version>
-            <sparkle:shortVersionString>2.6.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<p>Thanks for using Tophat! This update adds support for the new Device Hub app in Xcode 27, which replaces the Simulator app.</p>]]></description>
-            <enclosure url="https://github.com/Shopify/tophat/releases/download/v2.6.0/Tophat-2.6.0.zip" length="8025017" type="application/octet-stream" sparkle:edSignature="4Vvd2QPp91S+SAEEOb5z8sNeIvLSyyHs8n+8vG98SGBVNO3v8vegkRarnP1EAXtF0I2dF8o72j7bPxSo1bJ+AQ=="/>
         </item>
         <item>
             <title>2.1.2</title>
