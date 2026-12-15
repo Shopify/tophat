@@ -1,0 +1,31 @@
+# Standalone repository enrollment for deepsec security reviews.
+# Context for the model: .security/deepsec/tophat.md. Matchers: .security/deepsec/matchers.json.
+projects:
+  tophat:
+    title: "Tophat: macOS app, CLI, extensions & release workflows"
+    priority:
+      - TophatModules/Sources/TophatServer/
+      - Tophat/Utilities/URLReader.swift
+      - Tophat/Utilities/RemoteControlReceiver.swift
+      - TophatModules/Sources/TophatControlServices/
+      - Tophat/Utilities/ArtifactDownloader.swift
+      - Tophat/Utilities/ArtifactUnpacker.swift
+      - Tophat/Utilities/ArtifactContainer.swift
+      - Tophat/Utilities/TrustedHostAlert.swift
+      - Tophat/Utilities/TophatCtlSymbolicLinkManager.swift
+      - Tophat/Models/
+      - TophatExtensions/
+      - TophatKit/Sources/TophatKit/
+      - TophatModules/Sources/ShellKit/
+      - TophatModules/Sources/AndroidDeviceKit/
+      - TophatModules/Sources/AppleDeviceKit/
+      - TophatCtl/
+      - .github/workflows/
+    ignore:
+      - "TophatTests/**"
+      - "Tophat.xcodeproj/**"
+      - "Tophat/Assets.xcassets/**"
+      - "Tophat/AppIcon.icon/**"
+      - "media/**"
+      - "**/Localizable.xcstrings"
+      - "appcast.xml"
