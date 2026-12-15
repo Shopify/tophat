@@ -16,7 +16,10 @@ public enum Executable {
 /// A shell command argument with explicit control over escaping.
 public enum ShellArgument: Sendable, ExpressibleByStringLiteral, ExpressibleByStringInterpolation {
 	/// An argument that is shell-escaped before execution.
-	case safe(String)
+	///
+	/// Set `doubleEscaped` when the command passes the argument on to another shell, such as `adb shell`,
+	/// so that the argument is escaped for that shell as well.
+	case safe(String, doubleEscaped: Bool = false)
 	/// An argument passed verbatim to the shell, such as redirects or pipes.
 	case unsafe(String)
 
@@ -63,8 +66,8 @@ internal extension ShellCommand {
 
 		let formattedArguments = arguments.map { argument in
 			switch argument {
-			case .safe(let value):
-				return value.shellEscaped()
+			case .safe(let value, let doubleEscaped):
+				return doubleEscaped ? value.shellEscaped().shellEscaped() : value.shellEscaped()
 			case .unsafe(let value):
 				return value
 			}
