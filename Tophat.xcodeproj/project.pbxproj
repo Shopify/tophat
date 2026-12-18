@@ -32,6 +32,9 @@
 		80DC0FD82C82225600E5C9EE /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 80DC0FD72C82225600E5C9EE /* Sparkle */; };
 		80F74E252909E8EA0040F026 /* AppleDeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = 80F74E242909E8EA0040F026 /* AppleDeviceKit */; };
 		B6AA44CF296DF8EF0017321C /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = B6AA44CE296DF8EF0017321C /* ZIPFoundation */; };
+		A2E000000000000000000001 /* TophatAzureDevOpsExtension.appex in CopyFiles */ = {isa = PBXBuildFile; fileRef = A2E000000000000000000005 /* TophatAzureDevOpsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A2E000000000000000000002 /* TophatKit in Frameworks */ = {isa = PBXBuildFile; productRef = A2E00000000000000000000F /* TophatKit */; };
+		A2E000000000000000000003 /* SimpleKeychain in Frameworks */ = {isa = PBXBuildFile; productRef = A2E000000000000000000010 /* SimpleKeychain */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +73,13 @@
 			remoteGlobalIDString = 80D6484C2CB0E20C00135729;
 			remoteInfo = TophatBaseExtension;
 		};
+		A2E000000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7F35024724A5060500EE76EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A2E000000000000000000008;
+			remoteInfo = TophatAzureDevOpsExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -102,6 +112,7 @@
 				808C6E3A2CF8D81F0030359E /* TophatBitriseExtension.appex in CopyFiles */,
 				80D648552CB0E20C00135729 /* TophatCoreExtension.appex in CopyFiles */,
 				4D7657402EFA9A5B00319B8C /* TophatGitHubActionsExtension.appex in CopyFiles */,
+				A2E000000000000000000001 /* TophatAzureDevOpsExtension.appex in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -126,6 +137,8 @@
 		8086AE3628F9E8680069217E /* TophatModules */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = TophatModules; sourceTree = "<group>"; };
 		808C6E322CF8D81F0030359E /* TophatBitriseExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = TophatBitriseExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		80D6484D2CB0E20C00135729 /* TophatCoreExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = TophatCoreExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2E000000000000000000005 /* TophatAzureDevOpsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = TophatAzureDevOpsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2E000000000000000000013 /* TophatAzureDevOpsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TophatAzureDevOpsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -188,6 +201,31 @@
 			);
 			target = 80D6484C2CB0E20C00135729 /* TophatCoreExtension */;
 		};
+		A2E000000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TophatAzureDevOpsExtension/API/AzureDevOpsAPIClient.swift,
+				TophatAzureDevOpsExtension/API/AzureDevOpsArtifact.swift,
+				TophatAzureDevOpsExtension/ArtifactProviders/AzureDevOpsArtifactProvider.swift,
+				TophatAzureDevOpsExtension/ArtifactProviders/AzureDevOpsArtifactStaging.swift,
+				TophatAzureDevOpsExtension/ArtifactProviders/AzureDevOpsError.swift,
+				TophatAzureDevOpsExtension/Localizable.xcstrings,
+				TophatAzureDevOpsExtension/Settings/AzureDevOpsCredentialStore.swift,
+				TophatAzureDevOpsExtension/Settings/AzureDevOpsSettingsView.swift,
+				TophatAzureDevOpsExtension/TophatAzureDevOpsExtension.swift,
+			);
+			target = A2E000000000000000000008 /* TophatAzureDevOpsExtension */;
+		};
+		A2E000000000000000000011 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TophatAzureDevOpsExtension/API/AzureDevOpsAPIClient.swift,
+				TophatAzureDevOpsExtension/API/AzureDevOpsArtifact.swift,
+				TophatAzureDevOpsExtension/ArtifactProviders/AzureDevOpsArtifactStaging.swift,
+				TophatAzureDevOpsExtension/ArtifactProviders/AzureDevOpsError.swift,
+			);
+			target = A2E000000000000000000012 /* TophatAzureDevOpsTests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
@@ -205,7 +243,8 @@
 		8001A59C2CFE294100325E7B /* TophatTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (8001A5A02CFE294100325E7B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TophatTests; sourceTree = "<group>"; };
 		8001A5AD2CFE294400325E7B /* TophatCtl */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TophatCtl; sourceTree = "<group>"; };
 		804B75432D07635700986C9E /* Configurations */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Configurations; sourceTree = "<group>"; };
-		80D648482CB0E1C200135729 /* TophatExtensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (80D6485F2CB0E22200135729 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 808C6E442CF8D8260030359E /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4D76574C2EFA9AAD00319B8C /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TophatExtensions; sourceTree = "<group>"; };
+		80D648482CB0E1C200135729 /* TophatExtensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (80D6485F2CB0E22200135729 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 808C6E442CF8D8260030359E /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4D76574C2EFA9AAD00319B8C /* PBXFileSystemSynchronizedBuildFileExceptionSet */, A2E000000000000000000006 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, A2E000000000000000000011 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TophatExtensions; sourceTree = "<group>"; };
+		A2E000000000000000000014 /* TophatAzureDevOpsTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TophatAzureDevOpsTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -272,6 +311,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A2E000000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2E000000000000000000003 /* SimpleKeychain in Frameworks */,
+				A2E000000000000000000002 /* TophatKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2E000000000000000000016 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -289,6 +344,7 @@
 				8001A5132CFE293D00325E7B /* Tophat */,
 				8001A59C2CFE294100325E7B /* TophatTests */,
 				8001A5AD2CFE294400325E7B /* TophatCtl */,
+				A2E000000000000000000014 /* TophatAzureDevOpsTests */,
 				8086AE3628F9E8680069217E /* TophatModules */,
 				8005282D2CB7185E00226174 /* TophatKit */,
 				80D648482CB0E1C200135729 /* TophatExtensions */,
@@ -306,6 +362,8 @@
 				80D6484D2CB0E20C00135729 /* TophatCoreExtension.appex */,
 				808C6E322CF8D81F0030359E /* TophatBitriseExtension.appex */,
 				4D7657392EFA9A5B00319B8C /* TophatGitHubActionsExtension.appex */,
+				A2E000000000000000000005 /* TophatAzureDevOpsExtension.appex */,
+				A2E000000000000000000013 /* TophatAzureDevOpsTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -353,6 +411,7 @@
 				80D648542CB0E20C00135729 /* PBXTargetDependency */,
 				808C6E392CF8D81F0030359E /* PBXTargetDependency */,
 				4D76573F2EFA9A5B00319B8C /* PBXTargetDependency */,
+				A2E00000000000000000000B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				8001A5132CFE293D00325E7B /* Tophat */,
@@ -464,6 +523,47 @@
 			productReference = 80D6484D2CB0E20C00135729 /* TophatCoreExtension.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
 		};
+		A2E000000000000000000008 /* TophatAzureDevOpsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2E00000000000000000000E /* Build configuration list for PBXNativeTarget "TophatAzureDevOpsExtension" */;
+			buildPhases = (
+				A2E00000000000000000000A /* Sources */,
+				A2E000000000000000000007 /* Frameworks */,
+				A2E000000000000000000009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TophatAzureDevOpsExtension;
+			packageProductDependencies = (
+				A2E00000000000000000000F /* TophatKit */,
+				A2E000000000000000000010 /* SimpleKeychain */,
+			);
+			productName = TophatAzureDevOpsExtension;
+			productReference = A2E000000000000000000005 /* TophatAzureDevOpsExtension.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		A2E000000000000000000012 /* TophatAzureDevOpsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2E000000000000000000018 /* Build configuration list for PBXNativeTarget "TophatAzureDevOpsTests" */;
+			buildPhases = (
+				A2E000000000000000000015 /* Sources */,
+				A2E000000000000000000016 /* Frameworks */,
+				A2E000000000000000000017 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A2E000000000000000000014 /* TophatAzureDevOpsTests */,
+			);
+			name = TophatAzureDevOpsTests;
+			productName = TophatAzureDevOpsTests;
+			productReference = A2E000000000000000000013 /* TophatAzureDevOpsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -526,6 +626,8 @@
 				80D6484C2CB0E20C00135729 /* TophatCoreExtension */,
 				808C6E312CF8D81F0030359E /* TophatBitriseExtension */,
 				4D7657382EFA9A5B00319B8C /* TophatGitHubActionsExtension */,
+				A2E000000000000000000008 /* TophatAzureDevOpsExtension */,
+				A2E000000000000000000012 /* TophatAzureDevOpsTests */,
 			);
 		};
 /* End PBXProject section */
@@ -560,6 +662,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		80D6484B2CB0E20C00135729 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2E000000000000000000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2E000000000000000000017 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -633,6 +749,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A2E00000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2E000000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -660,6 +790,11 @@
 			isa = PBXTargetDependency;
 			target = 80D6484C2CB0E20C00135729 /* TophatCoreExtension */;
 			targetProxy = 80D648532CB0E20C00135729 /* PBXContainerItemProxy */;
+		};
+		A2E00000000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A2E000000000000000000008 /* TophatAzureDevOpsExtension */;
+			targetProxy = A2E000000000000000000004 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1119,6 +1254,91 @@
 			};
 			name = Release;
 		};
+		A2E00000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 804B75432D07635700986C9E /* Configurations */;
+			baseConfigurationReferenceRelativePath = TophatAzureDevOpsExtension.xcconfig;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = TophatExtensions/TophatAzureDevOpsExtension/TophatAzureDevOpsExtension.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A7XGC83MZE;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TophatExtensions/TophatAzureDevOpsExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Azure DevOps";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Shopify. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shopify.Tophat.TophatAzureDevOpsExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		A2E00000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 804B75432D07635700986C9E /* Configurations */;
+			baseConfigurationReferenceRelativePath = TophatAzureDevOpsExtension.xcconfig;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_ENTITLEMENTS = TophatExtensions/TophatAzureDevOpsExtension/TophatAzureDevOpsExtension.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = A7XGC83MZE;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TophatExtensions/TophatAzureDevOpsExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Azure DevOps";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Shopify. All rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shopify.Tophat.TophatAzureDevOpsExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		A2E000000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A7XGC83MZE;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shopify.TophatAzureDevOpsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A2E00000000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A7XGC83MZE;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shopify.TophatAzureDevOpsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1181,6 +1401,24 @@
 			buildConfigurations = (
 				80D648582CB0E20C00135729 /* Debug */,
 				80D648592CB0E20C00135729 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A2E00000000000000000000E /* Build configuration list for PBXNativeTarget "TophatAzureDevOpsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A2E00000000000000000000C /* Debug */,
+				A2E00000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A2E000000000000000000018 /* Build configuration list for PBXNativeTarget "TophatAzureDevOpsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A2E000000000000000000019 /* Debug */,
+				A2E00000000000000000001A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1356,6 +1594,15 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B6AA44CD296DF8EF0017321C /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;
+		};
+		A2E00000000000000000000F /* TophatKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TophatKit;
+		};
+		A2E000000000000000000010 /* SimpleKeychain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D94A0BF2F34B4FB00916167 /* XCRemoteSwiftPackageReference "SimpleKeychain" */;
+			productName = SimpleKeychain;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
