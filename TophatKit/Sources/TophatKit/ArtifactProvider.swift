@@ -41,7 +41,16 @@ public protocol ArtifactProvider {
 	/// - Returns: A ``ArtifactProviderResult`` containing the output.
 	func retrieve() async throws -> Result
 
+	/// The URL of the remote or local source this provider will read from, if available before retrieval.
+	var sourceURL: URL? { get }
+
 	/// The function used to clean up the downloaded artifact once it is no longer needed.
 	/// - Parameter localURL: The URL of the local resource that should be cleaned up.
 	func cleanUp(localURL: URL) async throws
+}
+
+public extension ArtifactProvider {
+	var sourceURL: URL? {
+		nil
+	}
 }

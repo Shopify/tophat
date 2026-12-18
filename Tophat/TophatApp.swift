@@ -90,6 +90,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 
 	private let deviceSelectionManager: DeviceSelectionManager
 	private let taskStatusReporter: TaskStatusReporter
+	private let artifactRetrievalCoordinator: ArtifactRetrievalCoordinator
 	private let installCoordinator: InstallCoordinator
 
 	private let launchApp: LaunchAppAction
@@ -116,8 +117,10 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 		self.deviceSelectionManager = DeviceSelectionManager(deviceManager: deviceManager)
 		self.taskStatusReporter = TaskStatusReporter()
 
+		self.artifactRetrievalCoordinator = ArtifactRetrievalCoordinator(appExtensionIdentityResolver: extensionHost)
+
 		let artifactDownloader = ArtifactDownloader(
-			artifactRetrievalCoordinator: ArtifactRetrievalCoordinator(appExtensionIdentityResolver: extensionHost)
+			artifactRetrievalCoordinator: artifactRetrievalCoordinator
 		)
 
 		let quickLaunchEntryIconUpdater = QuickLaunchEntryIconUpdater(modelContainer: modelContainer)
@@ -249,20 +252,24 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 			for url in urls {
 				let urlReaderResult = try urlHandler.read(url: url)
 
-				switch urlReaderResult {
-					case .localFile(let url):
-						Task {
+				Task {
+					switch urlReaderResult {
+						case .localFile(let url):
 							await launchApp(artifactURL: url)
-						}
-					case .install(let recipes):
-						guard InstallConfirmationAlert.confirm(recipes: recipes) else {
-							log.info("Installation cancelled by user")
-							continue
-						}
+						case .install(let recipes):
+							let confirmed = await InstallConfirmationAlert.confirm(
+								url: url,
+								recipes: recipes,
+								resolveSourceURL: artifactRetrievalCoordinator.resolveSourceURL
+							)
 
-						Task {
+							guard confirmed else {
+								log.info("Installation cancelled by user")
+								return
+							}
+
 							await launchApp(recipes: recipes)
-						}
+					}
 				}
 			}
 		} catch let error {

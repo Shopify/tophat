@@ -31,6 +31,15 @@ struct ExtensionConfiguration: AppExtensionConfiguration {
 					}
 				}
 
+				if let resolveArtifactSourceMessage = try? message.decode(as: ResolveArtifactSourceMessage.self) {
+					do {
+						let result = try service.handleResolveArtifactSource(message: resolveArtifactSourceMessage.value)
+						resolveArtifactSourceMessage.reply(.success(result))
+					} catch {
+						resolveArtifactSourceMessage.reply(.failure(error))
+					}
+				}
+
 				if let fetchExtensionDescriptorMessage = try? message.decode(as: FetchExtensionSpecificationMessage.self) {
 					let reply = service.handleExtensionDescriptor(message: fetchExtensionDescriptorMessage.value)
 					fetchExtensionDescriptorMessage.reply(.success(reply))

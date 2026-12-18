@@ -28,6 +28,14 @@ struct GitHubActionsArtifactProvider: ArtifactProvider {
 
 	private let fileManager = FileManager.default
 
+	var sourceURL: URL? {
+		GitHubActionsAPIClient.artifactURL(
+			owner: owner,
+			repository: repository,
+			artifactId: artifactId
+		)
+	}
+
 	func retrieve() async throws -> any ArtifactProviderResult {
 		guard let personalAccessToken, !personalAccessToken.isEmpty else {
 			throw GitHubActionsArtifactProviderError.accessTokenNotSet

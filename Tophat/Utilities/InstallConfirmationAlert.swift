@@ -17,9 +17,11 @@ import TophatFoundation
 	private static var isPresenting = false
 
 	static func confirm(
+		url: URL,
 		recipes: [InstallRecipe],
+		resolveSourceURL: @Sendable (ArtifactProviderMetadata) async -> URL?,
 		present: @MainActor (String, String, [String]) -> Bool = presentModalAlert
-	) -> Bool {
+	) async -> Bool {
 		guard !recipes.isEmpty, !isPresenting else {
 			return false
 		}
@@ -27,11 +29,33 @@ import TophatFoundation
 		isPresenting = true
 		defer { isPresenting = false }
 
-		return present(title, informativeText, downloadURLs(for: recipes))
+		let urls = await resolvedURLs(
+			for: recipes,
+			fallbackURL: url,
+			resolveSourceURL: resolveSourceURL
+		)
+
+		return present(title, informativeText, urls)
 	}
 
-	nonisolated static func downloadURLs(for recipes: [InstallRecipe]) -> [String] {
-		uniquePreservingOrder(recipes.map { downloadURL(for: $0.source) })
+	nonisolated static func resolvedURLs(
+		for recipes: [InstallRecipe],
+		fallbackURL: URL,
+		resolveSourceURL: @Sendable (ArtifactProviderMetadata) async -> URL?
+	) async -> [String] {
+		var urls: [String] = []
+
+		for recipe in recipes {
+			switch recipe.source {
+				case .file(let fileURL):
+					urls.append(sanitizedForDisplay(fileURL.standardized.absoluteString))
+				case .artifactProvider(let metadata):
+					let resolvedURL = await resolveSourceURL(metadata) ?? fallbackURL
+					urls.append(sanitizedForDisplay(resolvedURL.standardized.absoluteString))
+			}
+		}
+
+		return uniquePreservingOrder(urls)
 	}
 
 	static func formattedURLs(_ urls: [String]) -> NSAttributedString {
@@ -91,7 +115,7 @@ import TophatFoundation
 			let components = URLComponents(string: urlString),
 			components.string == urlString,
 			let scheme = components.scheme?.lowercased(),
-			scheme == "http" || scheme == "https" || scheme == "shell",
+			scheme == "http" || scheme == "https",
 			let hostRange = components.rangeOfHost
 		else {
 			return nil
@@ -159,104 +183,6 @@ import TophatFoundation
 		cancelButton.keyEquivalent = "\r"
 
 		return alert.runModal() == .alertFirstButtonReturn
-	}
-
-	private nonisolated static func downloadURL(for source: ArtifactSource) -> String {
-		switch source {
-			case .file(let url):
-				return sanitizedForDisplay(url.absoluteString)
-			case .artifactProvider(let metadata):
-				return downloadURL(for: metadata)
-		}
-	}
-
-	private nonisolated static func downloadURL(for metadata: ArtifactProviderMetadata) -> String {
-		switch metadata.id {
-			case "http":
-				if let rawURL = parameter("url", in: metadata) {
-					return rawURL
-				}
-				return "http"
-
-			case "gha":
-				if let owner = parameter("owner", in: metadata), let repo = parameter("repo", in: metadata) {
-					if let artifactID = parameter("artifact_id", in: metadata) {
-						return "https://api.github.com/repos/\(owner)/\(repo)/actions/artifacts/\(artifactID)/zip"
-					}
-					return "https://github.com/\(owner)/\(repo)"
-				}
-				return fallbackURL(for: metadata)
-
-			case "bitrise":
-				if let appSlug = parameter("app_slug", in: metadata) {
-					if let buildSlug = parameter("build_slug", in: metadata), let artifactSlug = parameter("artifact_slug", in: metadata) {
-						return "https://api.bitrise.io/v0.1/apps/\(appSlug)/builds/\(buildSlug)/artifacts/\(artifactSlug)"
-					}
-					return "https://api.bitrise.io/v0.1/apps/\(appSlug)"
-				}
-				return fallbackURL(for: metadata)
-
-			case "bitrise-branch":
-				if let appSlug = parameter("app_slug", in: metadata) {
-					var components = URLComponents()
-					components.scheme = "https"
-					components.host = "api.bitrise.io"
-					components.path = "/v0.1/apps/\(appSlug)/builds"
-
-					let queryItems = [
-						parameter("branch", in: metadata).map { URLQueryItem(name: "branch", value: $0) },
-						parameter("workflow", in: metadata).map { URLQueryItem(name: "workflow", value: $0) }
-					].compactMap { $0 }
-
-					if !queryItems.isEmpty {
-						components.queryItems = queryItems
-					}
-
-					if let urlString = components.url?.absoluteString {
-						return urlString
-					}
-					return "https://api.bitrise.io/v0.1/apps/\(appSlug)/builds"
-				}
-				return fallbackURL(for: metadata)
-
-			case "shell":
-				if let script = parameter("script", in: metadata) {
-					return "shell://\(script)"
-				}
-				return "shell://"
-
-			default:
-				if let rawURL = parameter("url", in: metadata) {
-					return rawURL
-				}
-				return fallbackURL(for: metadata)
-		}
-	}
-
-	private nonisolated static func fallbackURL(for metadata: ArtifactProviderMetadata) -> String {
-		var components = URLComponents()
-		components.scheme = "tophat"
-		components.host = "install"
-		components.path = "/\(sanitizedForDisplay(metadata.id))"
-
-		let queryItems = metadata.parameters
-			.sorted { $0.key < $1.key }
-			.map { URLQueryItem(name: sanitizedForDisplay($0.key), value: sanitizedForDisplay($0.value)) }
-
-		if !queryItems.isEmpty {
-			components.queryItems = queryItems
-		}
-
-		return components.url?.absoluteString ?? sanitizedForDisplay(metadata.id)
-	}
-
-	private nonisolated static func parameter(_ key: String, in metadata: ArtifactProviderMetadata) -> String? {
-		guard let value = metadata.parameters[key] else {
-			return nil
-		}
-
-		let sanitized = sanitizedForDisplay(value)
-		return sanitized.isEmpty ? nil : sanitized
 	}
 
 	private nonisolated static func sanitizedForDisplay(_ value: String) -> String {

@@ -29,11 +29,26 @@ struct BranchArtifactProvider: ArtifactProvider {
 	@Parameter(key: "artifact_name", title: "Artifact Name")
 	var artifactName: String
 
+	var sourceURL: URL? {
+		buildsRequestURL
+	}
+
 	private var buildsURL: URL {
 		baseURL
 			.appending(path: "apps")
 			.appending(path: appSlug)
 			.appending(path: "builds")
+	}
+
+	private var buildsRequestURL: URL {
+		buildsURL.appending(
+			queryItems: [
+				.init(name: "branch", value: branch),
+				.init(name: "workflow", value: workflow),
+				.init(name: "status", value: "1"),
+				.init(name: "limit", value: "1")
+			]
+		)
 	}
 
 	func retrieve() async throws -> some ArtifactProviderResult {
@@ -42,15 +57,6 @@ struct BranchArtifactProvider: ArtifactProvider {
 		}
 
 		// Fetch builds for branch.
-
-		let buildsRequestURL = buildsURL.appending(
-			queryItems: [
-				.init(name: "branch", value: branch),
-				.init(name: "workflow", value: workflow),
-				.init(name: "status", value: "1"),
-				.init(name: "limit", value: "1")
-			]
-		)
 
 		let buildsRequest = makeAuthenticatedRequest(url: buildsRequestURL)
 		let (buildsResponseData, buildsResponse) = try await URLSession.shared.data(for: buildsRequest)
