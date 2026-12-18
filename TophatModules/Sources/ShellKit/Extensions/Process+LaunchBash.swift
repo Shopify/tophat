@@ -24,11 +24,43 @@ extension Process {
 		launchPath = "/bin/bash"
 		arguments = ["-c", command]
 
-		let outputReader = PipeReader(handler: standardOutputHandler)
-		standardOutput = outputReader.pipe
+		// Because FileHandle's readabilityHandler might be called from a
+		// different queue from the calling queue, avoid a data race by
+		// protecting reads and writes to outputData and errorData on
+		// a single dispatch queue.
+		let outputQueue = DispatchQueue(label: "bash-output-queue")
 
-		let errorReader = PipeReader(handler: standardErrorHandler)
-		standardError = errorReader.pipe
+		// Concurrency is protected using the DispatchQueue.
+		nonisolated(unsafe) var outputData = Data()
+		nonisolated(unsafe) var errorData = Data()
+
+		let outputPipe = Pipe()
+		standardOutput = outputPipe
+
+		let errorPipe = Pipe()
+		standardError = errorPipe
+
+		outputPipe.fileHandleForReading.readabilityHandler = { handler in
+			let data = handler.availableData
+			outputQueue.async {
+			   outputData.append(data)
+
+			   if !data.isEmpty {
+				   standardOutputHandler?(data.utf8String)
+			   }
+		   }
+		}
+
+		errorPipe.fileHandleForReading.readabilityHandler = { handler in
+			let data = handler.availableData
+			outputQueue.async {
+				errorData.append(data)
+
+				if !data.isEmpty {
+					standardErrorHandler?(data.utf8String)
+				}
+			}
+		}
 
 		launch()
 
@@ -43,71 +75,21 @@ extension Process {
 
 		waitUntilExit()
 
-		let outputData = outputReader.finishReading()
-		let errorData = errorReader.finishReading()
+		outputPipe.fileHandleForReading.readabilityHandler = nil
+		errorPipe.fileHandleForReading.readabilityHandler = nil
 
-		if terminationStatus != 0 {
-			throw ShellError(
-				terminationStatus: terminationStatus,
-				errorData: errorData,
-				outputData: outputData
-			)
-		}
-
-		return outputData.utf8String
-	}
-}
-
-private final class PipeReader: @unchecked Sendable {
-	let pipe = Pipe()
-
-	private let lock = NSLock()
-	private var data = Data()
-	private var isClosed = false
-	private let handler: (@Sendable (String) -> Void)?
-
-	init(handler: (@Sendable (String) -> Void)?) {
-		self.handler = handler
-		pipe.fileHandleForReading.readabilityHandler = { [weak self] fileHandle in
-			self?.readAvailable(from: fileHandle)
-		}
-	}
-
-	func finishReading() -> Data {
-		pipe.fileHandleForReading.readabilityHandler = nil
-
-		return lock.withLock {
-			if !isClosed {
-				isClosed = true
-				if let remaining = try? pipe.fileHandleForReading.readToEnd(), !remaining.isEmpty {
-					data.append(remaining)
-					handler?(remaining.utf8String)
-				}
+		// Block until all writes have occurred to outputData and errorData,
+		// and then read the data back out.
+		return try outputQueue.sync {
+			if terminationStatus != 0 {
+				throw ShellError(
+					terminationStatus: terminationStatus,
+					errorData: errorData,
+					outputData: outputData
+				)
 			}
 
-			return data
-		}
-	}
-
-	private func readAvailable(from fileHandle: FileHandle) {
-		let shouldClearHandler = lock.withLock { () -> Bool in
-			guard !isClosed else {
-				return true
-			}
-
-			let chunk = fileHandle.availableData
-			if chunk.isEmpty {
-				isClosed = true
-				return true
-			}
-
-			data.append(chunk)
-			handler?(chunk.utf8String)
-			return false
-		}
-
-		if shouldClearHandler {
-			fileHandle.readabilityHandler = nil
+			return outputData.utf8String
 		}
 	}
 }
