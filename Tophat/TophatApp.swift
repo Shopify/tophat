@@ -249,13 +249,20 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 			for url in urls {
 				let urlReaderResult = try urlHandler.read(url: url)
 
-				Task {
-					switch urlReaderResult {
-						case .localFile(let url):
+				switch urlReaderResult {
+					case .localFile(let url):
+						Task {
 							await launchApp(artifactURL: url)
-						case .install(let recipes):
+						}
+					case .install(let recipes):
+						guard InstallConfirmationAlert.confirm(recipes: recipes) else {
+							log.info("Installation cancelled by user")
+							continue
+						}
+
+						Task {
 							await launchApp(recipes: recipes)
-					}
+						}
 				}
 			}
 		} catch let error {
