@@ -6,122 +6,60 @@
 //  Copyright © 2026 Shopify. All rights reserved.
 //
 
-import AppKit
 import Foundation
 import Testing
 import TophatFoundation
 @testable import Tophat
 
 struct InstallConfirmationAlertTests {
-	@Test("Uses provider-resolved URLs, standardizes traversal, and deduplicates")
-	func usesProviderResolvedURLs() async throws {
-		let fallback = try #require(URL(string: "http://localhost:29070/install/gha?owner=Shopify&repo=tophat&artifact_id=1"))
-		let recipes = try installRecipes(
-			from: "http://localhost:29070/install/bitrise?app_slug=app-1&build_slug=b1&artifact_slug=a1&app_slug=app-1&build_slug=b1&artifact_slug=a1&app_slug=app-1&build_slug=b2&artifact_slug=a2"
+	@Test("Shows raw URL for HTTP provider and provider plus parameters for others")
+	func formatsSources() throws {
+		let httpRecipes = try installRecipes(from: "tophat://install/http?url=https%3A%2F%2Fbuilds.example.com%2Fapp.zip&platform=ios")
+		#expect(InstallConfirmationAlert.message(for: httpRecipes) == "Only allow builds you trust.\n\nhttps://builds.example.com/app.zip")
+
+		let ghaRecipes = try installRecipes(from: "http://localhost:29070/install/gha?owner=Shopify&repo=tophat&artifact_id=12345&platform=ios")
+		#expect(InstallConfirmationAlert.message(for: ghaRecipes) == "Only allow builds you trust.\n\ngha: artifact_id=12345, owner=Shopify, repo=tophat")
+
+		let bitriseRecipes = try installRecipes(
+			from: "http://localhost:29070/install/bitrise?app_slug=app-1&build_slug=b1&artifact_slug=a1&platform=ios&destination=simulator&app_slug=app-1&build_slug=b1&artifact_slug=a1&platform=ios&destination=device"
 		)
-
-		let urls = await InstallConfirmationAlert.resolvedURLs(for: recipes, fallbackURL: fallback) { metadata in
-			let slug = metadata.parameters["artifact_slug"] ?? ""
-			return URL(string: "https://api.bitrise.io/v0.1/apps/app-1/builds/../builds/artifacts/\(slug)")
-		}
-
-		#expect(urls == [
-			"https://api.bitrise.io/v0.1/apps/app-1/builds/artifacts/a1",
-			"https://api.bitrise.io/v0.1/apps/app-1/builds/artifacts/a2"
-		])
+		#expect(InstallConfirmationAlert.message(for: bitriseRecipes) == "Only allow builds you trust.\n\nbitrise: app_slug=app-1, artifact_slug=a1, build_slug=b1")
 	}
 
-	@Test("Falls back to incoming install URL when provider does not supply a source URL")
-	func fallsBackToIncomingURL() async throws {
-		let incoming = try #require(URL(string: "tophat://install/custom?bucket=builds&object=app.zip"))
-		let recipes = try installRecipes(from: incoming.absoluteString)
+	@Test("Does not let an extra url parameter hide a non-HTTP provider or sanitize newlines away")
+	func preventsSpoofingAndNewlines() throws {
+		let spoofed = try installRecipes(from: "http://localhost:29070/install/gha?owner=evil&repo=pwn&artifact_id=1&url=https%3A%2F%2Fshopify.com")
+		#expect(InstallConfirmationAlert.message(for: spoofed) == "Only allow builds you trust.\n\ngha: artifact_id=1, owner=evil, repo=pwn, url=https://shopify.com")
 
-		let urls = await InstallConfirmationAlert.resolvedURLs(for: recipes, fallbackURL: incoming) { _ in
-			nil
-		}
-
-		#expect(urls == ["tophat://install/custom?bucket=builds&object=app.zip"])
+		let newlineRecipe = InstallRecipe(
+			source: .artifactProvider(metadata: .init(id: "http", parameters: ["url": "https://evil.example/a\nfake"]))
+		)
+		#expect(InstallConfirmationAlert.message(for: [newlineRecipe]) == "Only allow builds you trust.\n\nhttps://evil.example/a fake")
 	}
 
-	@Test("Formats HTTP and HTTPS URLs with bold host and dimmed scheme and path")
+	@Test("Proceeds only on Install and blocks empty or re-entrant requests")
 	@MainActor
-	func formatsURLWithBoldHost() throws {
-		let urlString = "https://api.github.com/repos/Shopify/tophat/actions/artifacts/12345/zip"
-		let attributed = InstallConfirmationAlert.formattedURL(urlString)
+	func confirmDecisionAndReentryGuard() throws {
+		let recipes = try installRecipes(from: "http://localhost:29070/install/gha?owner=Shopify&repo=tophat&artifact_id=99")
 
-		let schemeFont = try #require(attributed.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)
-		let hostStart = ("https://" as NSString).length
-		let hostFont = try #require(attributed.attribute(.font, at: hostStart, effectiveRange: nil) as? NSFont)
-		let pathStart = ("https://api.github.com" as NSString).length
-		let pathFont = try #require(attributed.attribute(.font, at: pathStart, effectiveRange: nil) as? NSFont)
+		#expect(!InstallConfirmationAlert.confirm(recipes: []) { _, _ in true })
+		#expect(!InstallConfirmationAlert.confirm(recipes: recipes) { _, _ in false })
 
-		#expect(!schemeFont.fontDescriptor.symbolicTraits.contains(.bold))
-		#expect(hostFont.fontDescriptor.symbolicTraits.contains(.bold))
-		#expect(!pathFont.fontDescriptor.symbolicTraits.contains(.bold))
-
-		let fileAttributed = InstallConfirmationAlert.formattedURL("file:///Users/test/script.sh")
-		let fileFont = try #require(fileAttributed.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)
-		#expect(!fileFont.fontDescriptor.symbolicTraits.contains(.bold))
-
-		let accessory = InstallConfirmationAlert.makeURLAccessoryView(urls: [urlString])
-		#expect(accessory.frame.width == 260)
-		#expect(accessory.frame.height > 20)
-	}
-
-	@Test("Confirmation proceeds only on Install and blocks empty or re-entrant requests")
-	@MainActor
-	func confirmDecisionAndReentryGuard() async throws {
-		let url = try #require(URL(string: "http://localhost:29070/install/gha?owner=Shopify&repo=tophat&artifact_id=99&platform=ios"))
-		let recipes = try installRecipes(from: url.absoluteString)
-		let resolved = URL(string: "https://api.github.com/repos/Shopify/tophat/actions/artifacts/99/zip")!
-
-		let emptyAllowed = await InstallConfirmationAlert.confirm(
-			url: url,
-			recipes: [],
-			resolveSourceURL: { _ in resolved },
-			present: { _, _, _ in true }
-		)
-		#expect(!emptyAllowed)
-
-		let cancelled = await InstallConfirmationAlert.confirm(
-			url: url,
-			recipes: recipes,
-			resolveSourceURL: { _ in resolved },
-			present: { _, _, _ in false }
-		)
-		#expect(!cancelled)
-
+		var nestedAllowed = true
 		var capturedTitle = ""
-		var capturedInfo = ""
-		var capturedURLs: [String] = []
-		let nestedTracker = BoolBox(true)
+		var capturedMessage = ""
 
-		let allowed = await InstallConfirmationAlert.confirm(
-			url: url,
-			recipes: recipes,
-			resolveSourceURL: { _ in
-				let result = await InstallConfirmationAlert.confirm(
-					url: url,
-					recipes: recipes,
-					resolveSourceURL: { _ in resolved },
-					present: { _, _, _ in true }
-				)
-				await nestedTracker.set(result)
-				return resolved
-			},
-			present: { title, info, urls in
-				capturedTitle = title
-				capturedInfo = info
-				capturedURLs = urls
-				return true
-			}
-		)
+		let allowed = InstallConfirmationAlert.confirm(recipes: recipes) { title, message in
+			capturedTitle = title
+			capturedMessage = message
+			nestedAllowed = InstallConfirmationAlert.confirm(recipes: recipes) { _, _ in true }
+			return true
+		}
 
 		#expect(allowed)
-		#expect(!(await nestedTracker.value))
+		#expect(!nestedAllowed)
 		#expect(capturedTitle == InstallConfirmationAlert.title)
-		#expect(capturedInfo == "Only allow builds you trust.")
-		#expect(capturedURLs == ["https://api.github.com/repos/Shopify/tophat/actions/artifacts/99/zip"])
+		#expect(capturedMessage == "Only allow builds you trust.\n\ngha: artifact_id=99, owner=Shopify, repo=tophat")
 	}
 
 	private func installRecipes(from urlString: String) throws -> [InstallRecipe] {
@@ -134,17 +72,5 @@ struct InstallConfirmationAlertTests {
 		}
 
 		return recipes
-	}
-}
-
-private actor BoolBox {
-	private(set) var value: Bool
-
-	init(_ value: Bool) {
-		self.value = value
-	}
-
-	func set(_ newValue: Bool) {
-		value = newValue
 	}
 }

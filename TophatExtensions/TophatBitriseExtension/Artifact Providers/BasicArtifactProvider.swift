@@ -24,10 +24,6 @@ struct BasicArtifactProvider: ArtifactProvider {
 	@Parameter(key: "artifact_slug", title: "Artifact Slug")
 	var artifactSlug: String
 
-	var sourceURL: URL? {
-		url
-	}
-
 	private var url: URL {
 		URL(string: "https://api.bitrise.io/v0.1")!
 			.appending(path: "apps")

@@ -16,10 +16,6 @@ struct HTTPArtifactProvider: ArtifactProvider {
 	@Parameter(key: "url", title: "URL")
 	var url: URL
 
-	var sourceURL: URL? {
-		url
-	}
-
 	func retrieve() async throws -> some ArtifactProviderResult {
 		let (downloadedFileURL, response) = try await URLSession.shared.download(from: url)
 

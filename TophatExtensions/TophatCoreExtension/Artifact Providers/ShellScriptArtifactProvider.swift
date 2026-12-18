@@ -22,21 +22,6 @@ struct ShellScriptArtifactProvider: ArtifactProvider {
 	)
 	var script: String
 
-	var sourceURL: URL? {
-		try? scriptURL(createDirectory: false)
-	}
-
-	private func scriptURL(createDirectory: Bool) throws -> URL {
-		let applicationScriptsURL = try FileManager.default.url(
-			for: .applicationScriptsDirectory,
-			in: .userDomainMask,
-			appropriateFor: nil,
-			create: createDirectory
-		)
-
-		return applicationScriptsURL.appending(component: script)
-	}
-
 	func retrieve() async throws -> some ArtifactProviderResult {
 		let temporaryDirectoryURL: URL = .temporaryDirectory.appending(path: UUID().uuidString)
 		let stagingDirectoryURL = temporaryDirectoryURL.appending(path: "Staging")
@@ -45,7 +30,14 @@ struct ShellScriptArtifactProvider: ArtifactProvider {
 		try FileManager.default.createDirectory(at: stagingDirectoryURL, withIntermediateDirectories: true)
 		try FileManager.default.createDirectory(at: outputDirectoryURL, withIntermediateDirectories: true)
 
-		let task = try NSUserUnixTask(url: scriptURL(createDirectory: true))
+		let applicationScriptsURL = try FileManager.default.url(
+			for: .applicationScriptsDirectory,
+			in: .userDomainMask,
+			appropriateFor: nil,
+			create: true
+		)
+
+		let task = try NSUserUnixTask(url: applicationScriptsURL.appending(component: script))
 		try await task.execute(withArguments: [stagingDirectoryURL.path(), outputDirectoryURL.path()])
 
 		let directoryContents = try FileManager.default.contentsOfDirectory(

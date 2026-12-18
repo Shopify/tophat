@@ -29,15 +29,6 @@ struct ExtensionService: Sendable {
 		return resultContainer
 	}
 
-	func handleResolveArtifactSource(message: ResolveArtifactSourceMessage) throws -> ResolveArtifactSourceMessage.Reply {
-		guard let artifactProvider = makeArtifactProvider(id: message.providerID) else {
-			throw RetreiveArtifactError.noArtifactProviders
-		}
-
-		try artifactProvider.setParameters(to: message.parameters)
-		return .init(sourceURL: artifactProvider.sourceURL)
-	}
-
 	func handleExtensionDescriptor(message: FetchExtensionSpecificationMessage) -> FetchExtensionSpecificationMessage.Reply {
 		ExtensionSpecification(provider: appExtension)
 	}

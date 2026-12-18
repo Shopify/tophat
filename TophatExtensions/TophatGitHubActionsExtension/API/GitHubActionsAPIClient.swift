@@ -11,9 +11,9 @@ import Foundation
 struct GitHubActionsAPIClient {
 
 	private let personalAccessToken: String
-	private static let baseAPIUrl = "https://api.github.com"
+	private let baseAPIUrl = "https://api.github.com"
 	private let apiVersion = "2022-11-28"
-	private static let archiveFormat = "zip"
+	private let archiveFormat = "zip"
 
 	init(personalAccessToken: String) {
 		self.personalAccessToken = personalAccessToken
@@ -21,12 +21,12 @@ struct GitHubActionsAPIClient {
 
 	private var urlSession = URLSession.shared
 
-	static func artifactURL(
+	func downloadArtifact(
 		owner: String,
 		repository: String,
 		artifactId: String
-	) -> URL {
-		URL(string: baseAPIUrl)!
+	) async throws -> (URL, URLResponse) {
+		let url = URL(string: baseAPIUrl)!
 			.appending(path: "repos")
 			.appending(path: owner)
 			.appending(path: repository)
@@ -34,18 +34,6 @@ struct GitHubActionsAPIClient {
 			.appending(path: "artifacts")
 			.appending(path: artifactId)
 			.appending(path: archiveFormat)
-	}
-
-	func downloadArtifact(
-		owner: String,
-		repository: String,
-		artifactId: String
-	) async throws -> (URL, URLResponse) {
-		let url = Self.artifactURL(
-			owner: owner,
-			repository: repository,
-			artifactId: artifactId
-		)
 
 		let urlRequest = makeURLRequest(url: url, apiVersion: apiVersion, token: personalAccessToken)
 

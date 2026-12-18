@@ -12,16 +12,13 @@ import TophatFoundation
 
 @MainActor enum InstallConfirmationAlert {
 	static let title = "Install and launch this app?"
-	static let informativeText = "Only allow builds you trust."
 
 	private static var isPresenting = false
 
 	static func confirm(
-		url: URL,
 		recipes: [InstallRecipe],
-		resolveSourceURL: @Sendable (ArtifactProviderMetadata) async -> URL?,
-		present: @MainActor (String, String, [String]) -> Bool = presentModalAlert
-	) async -> Bool {
+		present: @MainActor (String, String) -> Bool = presentModalAlert
+	) -> Bool {
 		guard !recipes.isEmpty, !isPresenting else {
 			return false
 		}
@@ -29,152 +26,25 @@ import TophatFoundation
 		isPresenting = true
 		defer { isPresenting = false }
 
-		let urls = await resolvedURLs(
-			for: recipes,
-			fallbackURL: url,
-			resolveSourceURL: resolveSourceURL
-		)
-
-		return present(title, informativeText, urls)
+		return present(title, message(for: recipes))
 	}
 
-	nonisolated static func resolvedURLs(
-		for recipes: [InstallRecipe],
-		fallbackURL: URL,
-		resolveSourceURL: @Sendable (ArtifactProviderMetadata) async -> URL?
-	) async -> [String] {
-		var urls: [String] = []
+	nonisolated static func message(for recipes: [InstallRecipe]) -> String {
+		var seen: Set<String> = []
+		let sources = recipes
+			.map { describe($0.source) }
+			.filter { seen.insert($0).inserted }
 
-		for recipe in recipes {
-			switch recipe.source {
-				case .file(let fileURL):
-					urls.append(sanitizedForDisplay(fileURL.standardized.absoluteString))
-				case .artifactProvider(let metadata):
-					let resolvedURL = await resolveSourceURL(metadata) ?? fallbackURL
-					urls.append(sanitizedForDisplay(resolvedURL.standardized.absoluteString))
-			}
-		}
-
-		return uniquePreservingOrder(urls)
+		return "Only allow builds you trust.\n\n\(sources.joined(separator: "\n"))"
 	}
 
-	static func formattedURLs(_ urls: [String]) -> NSAttributedString {
-		let result = NSMutableAttributedString()
-
-		for (index, urlString) in urls.enumerated() {
-			if index > 0 {
-				result.append(NSAttributedString(string: "\n"))
-			}
-
-			result.append(formattedURL(urlString))
-		}
-
-		return result
-	}
-
-	static func formattedURL(_ urlString: String) -> NSAttributedString {
-		let paragraphStyle = NSMutableParagraphStyle()
-		paragraphStyle.lineBreakMode = .byCharWrapping
-		paragraphStyle.lineSpacing = 2
-		paragraphStyle.paragraphSpacing = 6
-
-		let regularFont = NSFont.systemFont(ofSize: 12, weight: .regular)
-		let boldFont = NSFont.systemFont(ofSize: 12, weight: .bold)
-
-		if let hostRange = highlightedHostRange(in: urlString) {
-			let attributed = NSMutableAttributedString(
-				string: urlString,
-				attributes: [
-					.font: regularFont,
-					.foregroundColor: NSColor.secondaryLabelColor,
-					.paragraphStyle: paragraphStyle
-				]
-			)
-			attributed.addAttributes(
-				[
-					.font: boldFont,
-					.foregroundColor: NSColor.labelColor
-				],
-				range: hostRange
-			)
-			return attributed
-		}
-
-		return NSAttributedString(
-			string: urlString,
-			attributes: [
-				.font: regularFont,
-				.foregroundColor: NSColor.labelColor,
-				.paragraphStyle: paragraphStyle
-			]
-		)
-	}
-
-	private static func highlightedHostRange(in urlString: String) -> NSRange? {
-		guard
-			let components = URLComponents(string: urlString),
-			components.string == urlString,
-			let scheme = components.scheme?.lowercased(),
-			scheme == "http" || scheme == "https",
-			let hostRange = components.rangeOfHost
-		else {
-			return nil
-		}
-
-		return NSRange(hostRange, in: urlString)
-	}
-
-	static func makeURLAccessoryView(urls: [String]) -> NSView {
-		let boxWidth: CGFloat = 260
-		let horizontalPadding: CGFloat = 10
-		let verticalPadding: CGFloat = 8
-		let textWidth = boxWidth - (horizontalPadding * 2)
-
-		let textField = NSTextField(wrappingLabelWithString: "")
-		textField.attributedStringValue = formattedURLs(urls)
-		textField.isEditable = false
-		textField.isSelectable = true
-		textField.drawsBackground = false
-		textField.isBezeled = false
-		textField.lineBreakMode = .byCharWrapping
-		textField.preferredMaxLayoutWidth = textWidth
-
-		let measuredHeight = ceil(
-			textField.sizeThatFits(NSSize(width: textWidth, height: .greatestFiniteMagnitude)).height
-		)
-		let boxHeight = max(measuredHeight, 16) + (verticalPadding * 2)
-
-		textField.frame = NSRect(
-			x: horizontalPadding,
-			y: verticalPadding,
-			width: textWidth,
-			height: measuredHeight
-		)
-
-		let box = NSBox(frame: NSRect(x: 0, y: 0, width: boxWidth, height: boxHeight))
-		box.boxType = .custom
-		box.cornerRadius = 6
-		box.borderWidth = 0.5
-		box.borderColor = .separatorColor
-		box.fillColor = .controlBackgroundColor.withAlphaComponent(0.5)
-		box.contentViewMargins = .zero
-		box.contentView?.addSubview(textField)
-
-		return box
-	}
-
-	private static func presentModalAlert(
-		title: String,
-		informativeText: String,
-		urls: [String]
-	) -> Bool {
+	private static func presentModalAlert(title: String, message: String) -> Bool {
 		NSApp.activate(ignoringOtherApps: true)
 
 		let alert = NSAlert()
 		alert.alertStyle = .warning
 		alert.messageText = title
-		alert.informativeText = informativeText
-		alert.accessoryView = makeURLAccessoryView(urls: urls)
+		alert.informativeText = message
 
 		let installButton = alert.addButton(withTitle: "Install")
 		installButton.keyEquivalent = ""
@@ -185,16 +55,29 @@ import TophatFoundation
 		return alert.runModal() == .alertFirstButtonReturn
 	}
 
-	private nonisolated static func sanitizedForDisplay(_ value: String) -> String {
-		let cleaned = value.unicodeScalars.map { scalar in
-			CharacterSet.controlCharacters.contains(scalar) || CharacterSet.newlines.contains(scalar) ? " " : String(scalar)
-		}.joined()
+	private nonisolated static func describe(_ source: ArtifactSource) -> String {
+		switch source {
+			case .file(let url):
+				return sanitized(url.path(percentEncoded: false))
+			case .artifactProvider(let metadata):
+				if metadata.id == "http", metadata.parameters.count == 1, let url = metadata.parameters["url"], !url.isEmpty {
+					return sanitized(url)
+				}
 
-		return cleaned.trimmingCharacters(in: .whitespaces)
+				let params = metadata.parameters
+					.sorted { $0.key < $1.key }
+					.map { "\(sanitized($0.key))=\(sanitized($0.value))" }
+					.joined(separator: ", ")
+
+				let id = sanitized(metadata.id)
+				return params.isEmpty ? id : "\(id): \(params)"
+		}
 	}
 
-	private nonisolated static func uniquePreservingOrder(_ values: [String]) -> [String] {
-		var seen: Set<String> = []
-		return values.filter { seen.insert($0).inserted }
+	private nonisolated static func sanitized(_ value: String) -> String {
+		value
+			.components(separatedBy: CharacterSet.controlCharacters.union(.newlines))
+			.joined(separator: " ")
+			.trimmingCharacters(in: .whitespaces)
 	}
 }

@@ -31,7 +31,6 @@ extension ExtensionHost: AppExtensionIdentityResolving {
 
 protocol ArtifactRetrievalCoordinating: Sendable {
 	func retrieve(metadata: ArtifactProviderMetadata) async throws -> URL
-	func resolveSourceURL(metadata: ArtifactProviderMetadata) async -> URL?
 	func cleanUp(artifactProviderID: String, localURL: URL) async throws
 }
 
@@ -57,35 +56,6 @@ extension ArtifactRetrievalCoordinator: ArtifactRetrievalCoordinating {
 
 			let result = try await session.send(message)
 			return result.localURL
-		}
-	}
-
-	func resolveSourceURL(metadata: ArtifactProviderMetadata) async -> URL? {
-		guard let artifactProvidingExtension = await appExtensionIdentityResolver.identity(artifactProviderID: metadata.id) else {
-			return nil
-		}
-
-		return await withTaskGroup(of: URL?.self) { group in
-			group.addTask {
-				try? await artifactProvidingExtension.withXPCSession { session in
-					let message = ResolveArtifactSourceMessage(
-						providerID: metadata.id,
-						parameters: metadata.parameters
-					)
-
-					let result = try await session.send(message)
-					return result.sourceURL
-				}
-			}
-
-			group.addTask {
-				try? await Task.sleep(for: .seconds(2))
-				return nil
-			}
-
-			let resolvedURL = await group.next().flatMap { $0 }
-			group.cancelAll()
-			return resolvedURL
 		}
 	}
 
